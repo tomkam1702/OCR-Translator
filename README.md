@@ -24,8 +24,8 @@ Whether you're exploring the cinematic world of *The Witcher*, playing Japanese 
 > 👑 **PRO tier:** Unlocks unlimited, continuous voice-over.
 
 > [!TIP]
-> ### ⚡ Latest Google Frontier Models in v4.5.2!
-> Version **4.5.2** now fully supports Google's latest models — **Gemini 3.7 Flash** and **Gemini 3.8 Flash** — for translation, configured for lightning-fast responses with minimal latency.
+> ### 🎄 Christmas Gift in v4.5.5: Gemini Helium Translation Support! 
+> 🎅Just in time for Christmas! 🎁 Version **4.5.5** arrives as a special Christmas gift with full support for Google's **Gemini Helium** (`gemini-helium`) for subtitle translation, configured with `minimal` thinking for fast, natural, idiomatic dialogue translation — alongside **Gemini 3.8 Flash** and the rest of the Gemini lineup.
 > 
 > 💡 **PRO TIP:** Combine Gemini (Translation) + Gemma (OCR) for the ultimate 3x cost reduction!  
 > 👉 [Read the **Best Value for Money** guide in the manual](https://tomkam1702.github.io/OCR-Translator/docs/user-manual.html#best-value)

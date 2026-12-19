@@ -5,6 +5,26 @@ All notable changes to the Game-Changing Translator project will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.5.5] - 2026-12-19
+
+### Added
+- **Gemini Helium Translation Support**: Added Google's `Gemini Helium` (`gemini-helium`) model as a premium subtitle translation engine (translation only; disabled for OCR):
+  - Configured with `thinking_level="minimal"` (near-off thinking) and `max_output_tokens=2048` headroom for fast, idiomatic real-time subtitle translation while omitting deprecated sampling parameters (`temperature`, `top_p`, `top_k`).
+
+### Changed
+- **Deprecated Gemini 3.7 Flash Removal**: Removed the Google-deprecated `Gemini 3.7 Flash` (`gemini-3.7-flash`) model from the Gemini model catalog, provider logic, and documentation. Saved configurations still pointing to `Gemini 3.7 Flash` are automatically migrated to `Gemini 3.8 Flash` (`gemini-3.8-flash`) on startup.
+
+### Fixed
+- **Voice-Over (TTS) UI Freeze / Deadlock Elimination**: Resolved two concurrency deadlocks that could cause the application to stop responding (`AppHangB1`) when stopping translation, switching voice-over modes, or closing the app during active speech synthesis:
+  - Eliminated lock-order inversion between `SpeechFilter` and `TTSHandler` by delivering speech-filter callbacks asynchronously via a lock-free single-drainer outbox and enforcing a strict acyclic lock hierarchy with no Qt signal emissions, thread-pool submissions, or audio playback calls under `TTSHandler._lock`.
+  - Eliminated PortAudio callback self-deadlocks in `TTSAudioPlayer` by separating stream lifecycle operations (`_stream_lock`) from audio buffer state (`_lock`) and moving PortAudio `stop()`/`close()`/`start()` calls and completion callback dispatch outside the audio callback lock.
+  - Added generation and epoch fencing across `SpeechFilter`, `TTSHandler`, and `TTSAudioPlayer` so stale synthesis workers, queued utterances, demo announcements, or fallback playback attempts cannot race `stop()`, mode switches, or `shutdown()`.
+  - Fixed session and demo-announcement wedging when switching live between active voice-over modes during synthesis (via explicit session claim ownership and a dedicated `_demo_epoch`), and attached deferred completion callbacks when multi-sentence playback chains abort mid-stream so queued pre-synthesized utterances preserve FIFO playback order.
+  - Fixed multi-sentence playback chains wedging session state if a trailing sentence produces empty audio or its append is rejected, and guarded `SupertonicEngine` voice style cache access with a thread lock.
+- **Gemini Thinking-Token Cost Tracking**: Included `thoughts_token_count` in Gemini output token accounting so API Usage statistics and logs accurately reflect Google billing.
+- **File Cache Toggle Crash (`UnboundLocalError`)**: Initialized `file_cache_hit = None` before checking provider file caches in `TranslationHandler.translate_text()`, preventing `cannot access local variable 'file_cache_hit' where it is not associated with a value` errors whenever file caching is disabled for Gemini, DeepInfra, or DeepL.
+- **Voice-Over (TTS) ALL-CAPS Pronunciation**: Added selective ALL-CAPS normalization in `TTSTextPreprocessor` (applied strictly before Supertonic 3 synthesis, without altering displayed overlay subtitles or caches) so uppercase words and game UI labels (e.g. `POCZTA`, `NOWA GRA`) are pronounced naturally with intact digraphs instead of being spelled out letter-by-letter, while preserving genuine spelled-out acronyms (`HP`, `MP`, `NPC`, `RPG`, `DLC`, `OK`, `USA`, `CPU`, `GPU`, etc.), Roman numerals (`II`–`XX`), and digit-attached codes (`3D`, `4K`, `PS5`).
+
 ## [4.5.3] - 2026-10-08
 
 ### Changed
